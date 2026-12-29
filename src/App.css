@@ -1,0 +1,54 @@
+.container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin: 0;
+  gap: 20px;
+}
+
+.tube-profile-panel,
+.intersection-panel {
+  border: 2px solid white;
+  padding: 20px;
+  border-radius: 8px;
+  width: 300px;
+  height: dynamic;
+  margin-bottom: 20px;
+  margin-left: 20px;
+}
+
+.tube-visualization {
+  border: 2px solid white;
+  padding: 20px;
+  border-radius: 8px;
+  width: 670px;
+  height: 300px;
+  margin-bottom: 20px;
+}
+
+.miter-curve-visualization {
+  border: 2px solid white;
+  padding: 20px;
+  border-radius: 8px;
+  width: 670px;
+  height: 200px;
+}
+
+.calculate-button,
+.save-button {
+  padding: 15px 32px;
+  text-align: center;
+  font-size: 16px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e1b4b 100%);
+  border: 1px solid rgba(165, 180, 252, 0.4);
+  border-radius: 12px;
+  margin-left: 20px;
+}
+
+.save-button:disabled {
+  background-color: #cccccc;
+  color: #666666;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
