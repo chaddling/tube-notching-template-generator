@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Build
+build/*
+wasm-build/*
+public/my_app.js

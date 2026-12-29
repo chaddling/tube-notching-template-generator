@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import TubeProfilePanel from "./components/Panel";
 import { IntersectionParamInput } from "./components/Input";
 import Scene from "./components/Scene";
@@ -55,6 +55,34 @@ function App() {
   const [offset, setOffset] = useState(0);
 
   const [intersectionCurve, setIntersectionCurve] = useState([[0, 0, 0]]);
+  const [worker, setWorker] = useState(null);
+
+  useEffect(() => {
+    const createWorker = () => {
+      const worker = new Worker(
+        new URL("./workers/worker.js", import.meta.url),
+      );
+
+      worker.onmessage = ({ data }) => {
+        if (data.response == "results") {
+          setIntersectionCurve(data.intersection);
+        } else if (data.response == "loaded") {
+          console.log("Loaded");
+        }
+      };
+
+      return worker;
+    };
+
+    const worker = createWorker();
+    worker.postMessage({ action: "load" });
+
+    setWorker(worker);
+
+    return () => {
+      worker.terminate();
+    };
+  }, []);
 
   function handleClick() {
     // PARAMETRIC EQUATIONS
@@ -68,6 +96,19 @@ function App() {
     );
     setIntersectionCurve(intersection_curve);
 
+    // MARCHING ALGORITHM SOLVER
+    // if (worker) {
+    //   worker.postMessage({
+    //     action: "calculate_intersection",
+    //     parameters: [
+    //       mainTubeProfile,
+    //       cutTubeProfile,
+    //       parseProfile(mainTubeProfile, mainTubeInputs, PARAMS),
+    //       parseProfile(cutTubeProfile, cutTubeInputs, PARAMS),
+    //       String.raw`{"theta": ${intersectionAngle}, "phi": ${rotationAngle}, "d": [0.0, 0.0, ${offset}]}`,
+    //     ],
+    //   });
+    // }
   }
 
   function handlePDF() {
