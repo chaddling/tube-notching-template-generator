@@ -1,0 +1,15 @@
+.PHONY: cli wasm frontend clean
+
+cli:
+	cmake -S src/ -B build && cmake --build build
+
+wasm:
+	emcmake cmake -S src/ -B build-wasm && cmake --build build-wasm && cp ./build-wasm/marching_algo.js ./public/marching_algo.js
+	echo "Build and copied marching_algo.js to frontend/public/"
+
+app:
+	npm install
+
+clean:
+	rm -rf build
+	rm -rf wasm-build
