@@ -20,7 +20,7 @@ private:
 
 public:
     Surface(std::function<autodiff::real(autodiff::Array3real&, T&, TransformParams&)> fn, T params, TransformParams t_params) : fn_(fn), params_(std::move(params)), t_params_(std::move(t_params)) {};
-    
+
     std::tuple<autodiff::real, autodiff::Array3real> forward(autodiff::Array3real& x){
         autodiff::real f;
         autodiff::Array3real J;

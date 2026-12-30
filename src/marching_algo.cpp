@@ -96,7 +96,7 @@ void predict(autodiff::Array3real& p,  SurfacePtr& A, SurfacePtr& B, double s){
 
     g_f.normalize();
     g_g.normalize();
-    
+
     Eigen::Vector3d t = g_f.cross(g_g);
     t.normalize();
 
@@ -121,20 +121,20 @@ Params init_params(std::string profile, std::string params) {
 
 
 Points march(
-    std::string profile_A, 
-    std::string profile_B, 
-    std::string params_A, 
-    std::string params_B, 
-    std::string params_transform, 
-    int steps, 
+    std::string profile_A,
+    std::string profile_B,
+    std::string params_A,
+    std::string params_B,
+    std::string params_transform,
+    int steps,
     double tol=1e-9
 ){
     using nlohmann::json;
 
     double predict_stepsize = 0.01;
-    
+
     Points pts;
-    
+
     Params p_A = init_params(profile_A, params_A);
     Params p_B = init_params(profile_B, params_B);
 
@@ -168,7 +168,7 @@ Points march(
         pts.push_back(x);
 
         if(i==0){
-            x0 = x; 
+            x0 = x;
         }else{
             closed = within_tol<Point>(x0, x, 5e-3);
         }
@@ -195,7 +195,7 @@ Points march(
 // TODO
 // we should also interpolate the output v(u) in c++
 // this means we have to rotate the (x, y, z) computed from march() into some local coordinates
-// or we can use PCA (find the axial direction of the points) 
+// or we can use PCA (find the axial direction of the points)
 Points interpolate(Points pts){
 
 }

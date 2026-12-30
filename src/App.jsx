@@ -66,8 +66,6 @@ function App() {
       const main_tube = surfaceFactory(mainTubeProfile, mainTubeInputs);
       const cut_tube = surfaceFactory(cutTubeProfile, cutTubeInputs);
 
-      console.log(JSON.stringify(main_tube.toDict()));
-
       worker.postMessage({
         action: "calculate_intersection",
         parameters: [
