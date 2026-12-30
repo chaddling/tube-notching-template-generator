@@ -121,7 +121,6 @@ export default function generate_miter_curve(intersection_curve, cut_tube) {
     format: "a4",
   });
 
-
   draw(doc, increments, perimeter, d);
 
   // Add scale verification label

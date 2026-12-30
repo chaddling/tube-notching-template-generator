@@ -31,7 +31,7 @@ function App() {
   const [rotationAngle, setRotationAngle] = useState(0);
   const [offset, setOffset] = useState(0);
 
-  const [intersectionCurve, setIntersectionCurve] = useState([[0, 0, 0]]);
+  const [intersectionCurve, setIntersectionCurve] = useState([]);
   const [worker, setWorker] = useState(null);
 
   useEffect(() => {
