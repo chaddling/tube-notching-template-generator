@@ -1,13 +1,12 @@
 import { useState, useEffect, useRef } from "react";
 import TubeProfilePanel from "./components/Panel";
 import { IntersectionParamInput } from "./components/Input";
-import MiterCurvePlot from "./components/Plot";
-import Scene from "./components/Scene";
 import "./App.css";
 import { DEFAULT_PROFILE, PARAMS } from "./constants";
 import generate_miter_curve from "./utils/pdf_generator";
 import { surfaceFactory } from "./utils/factory";
 import { project, unroll } from "./utils/transforms";
+import { SpaceCurve, UnrolledCurve } from "./components/Visualization";
 
 function parseDefaults(params) {
   return params.reduce((accumulator, paramGroup) => {
@@ -197,8 +196,8 @@ function App() {
           </button>
         </aside>
         <main>
-          <div className="tube-visualization">
-            <Scene
+          <div className="miter-3d-visualization">
+            <SpaceCurve
               mainTube={surfaceFactory(mainTubeProfile, mainTubeInputs)}
               cutTube={surfaceFactory(cutTubeProfile, cutTubeInputs)}
               intersectionAngle={intersectionAngle}
@@ -207,8 +206,8 @@ function App() {
               intersectionCurve={intersectionCurve}
             />
           </div>
-          <div className="miter-curve-visualization">
-            <MiterCurvePlot
+          <div className="miter-2d-visualization">
+            <UnrolledCurve
               curve={unrolledCurve}
               xlim={surfaceFactory(cutTubeProfile, cutTubeInputs).perimeter}
             />

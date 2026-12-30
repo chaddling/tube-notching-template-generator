@@ -17,7 +17,7 @@
   margin-left: 20px;
 }
 
-.tube-visualization {
+.miter-3d-visualization {
   border: 2px solid white;
   padding: 20px;
   border-radius: 8px;
@@ -26,7 +26,7 @@
   margin-bottom: 20px;
 }
 
-.miter-curve-visualization {
+.miter-2d-visualization {
   border: 2px solid white;
   padding: 20px;
   border-radius: 8px;
