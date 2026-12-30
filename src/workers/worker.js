@@ -2,7 +2,11 @@ let modulePromise;
 
 async function getModule() {
   if (!modulePromise) {
-    importScripts("/marching_algo.js");
+    const wasmUrl = new URL(
+      `${import.meta.env.BASE_URL}marching_algo.js`,
+      self.location.origin,
+    );
+    importScripts(wasmUrl.href);
     modulePromise = self.createMyApp();
   }
   return modulePromise;
