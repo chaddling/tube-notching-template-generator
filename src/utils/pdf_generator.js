@@ -1,6 +1,6 @@
 import { jsPDF } from "jspdf";
 
-function draw(doc, increments, perimeter, d, texts) {
+function draw(doc, increments, perimeter, curveHeight, texts) {
   const boxSize = 100;
   const boxU = 50;
   const boxV = 50;
@@ -9,7 +9,14 @@ function draw(doc, increments, perimeter, d, texts) {
   doc.setDrawColor(0, 0, 0);
   doc.setLineWidth(0.5); // 0.5mm stroke width
 
-  doc.lines(increments, boxU, boxV + vPadding + d, [1, 1], "S", false);
+  doc.lines(
+    increments,
+    boxU,
+    boxV + vPadding + curveHeight,
+    [1, 1],
+    "S",
+    false,
+  );
 
   // Bounding box
   // Top
@@ -17,10 +24,10 @@ function draw(doc, increments, perimeter, d, texts) {
   // Bottom
   doc.line(boxU, boxV + boxSize, boxU + perimeter, boxV + boxSize, "S");
   // Sides
-  doc.line(boxU, boxV + vPadding + d, boxU, boxV + boxSize, "S");
+  doc.line(boxU, boxV + vPadding + curveHeight, boxU, boxV + boxSize, "S");
   doc.line(
     boxU + perimeter,
-    boxV + vPadding + d,
+    boxV + vPadding + curveHeight,
     boxU + perimeter,
     boxV + boxSize,
     "S",
@@ -85,9 +92,9 @@ export function generateTemplate(unrolledCurve, cutTube, texts) {
     ]);
   }
 
-  const v_max = Math.max(...unrolledCurve.map((x) => x[1]));
-  const v_min = Math.min(...unrolledCurve.map((x) => x[1]));
-  const d = v_max - v_min;
+  const vMax = Math.max(...unrolledCurve.map((x) => x[1]));
+  const vMin = Math.min(...unrolledCurve.map((x) => x[1]));
+  const curveHeight = vMax - vMin;
 
   // Initialize jsPDF in portrait mode, millimeters, A4 paper
   const doc = new jsPDF({
@@ -96,7 +103,7 @@ export function generateTemplate(unrolledCurve, cutTube, texts) {
     format: "a4",
   });
 
-  draw(doc, increments, cutTube.perimeter, d, texts.slice(1));
+  draw(doc, increments, cutTube.perimeter, curveHeight, texts.slice(1));
 
   doc.setFontSize(10);
   // Template create time

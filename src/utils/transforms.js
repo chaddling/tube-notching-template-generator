@@ -32,10 +32,10 @@ function translate(d, v) {
 }
 
 function project(theta, phi, d, v) {
-  const theta_rad = (theta * Math.PI) / 180;
-  const phi_rad = (phi * Math.PI) / 180;
+  const thetaRad = (theta * Math.PI) / 180;
+  const phiRad = (phi * Math.PI) / 180;
 
-  let w = rotate(theta_rad, phi_rad, v);
+  let w = rotate(thetaRad, phiRad, v);
   w = translate([0, 0, d], w);
 
   return w._data;
