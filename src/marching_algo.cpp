@@ -104,21 +104,20 @@ void predict(autodiff::Array3real& p,  SurfacePtr& A, SurfacePtr& B, double s){
     p += delta;
 };
 
-Params init_params(std::string profile, std::string params) {
+Params init_params(std::string profile, std::string params, double eps=0.0) {
     using nlohmann::json;
 
     json p = json::parse(params);
 
-    // Warning here about a branch not returning
-    if(profile == "cylindrical"){
-        return CylinderParams{p["r"]};
+		// Subtract a tiny value (1e-4) avoids singularities
+		if(profile == "cylindrical"){
+        return CylinderParams{(double) p["r"]-eps};
     }else if (profile == "ovalized"){
-        return OvalizedCylinderParams{p["a"], p["b"]};
+        return OvalizedCylinderParams{(double) p["a"]-eps, (double) p["b"]-eps};
     }else if (profile == "tapered"){
-        return TaperedCylinderParams{p["r_top"], p["r_bot"], p["l_taper"]};
+        return TaperedCylinderParams{(double) p["r_top"]-eps, (double) p["r_bot"]-eps, p["l_taper"]};
     }
 };
-
 
 Points march(
     std::string profile_A,
@@ -132,11 +131,9 @@ Points march(
     using nlohmann::json;
 
     double predict_stepsize = 0.01;
-
-    Points pts;
-
+		double eps = 1e-4;
     Params p_A = init_params(profile_A, params_A);
-    Params p_B = init_params(profile_B, params_B);
+    Params p_B = init_params(profile_B, params_B, eps);
 
     // Never transform A
     TransformParams t_A;
@@ -147,6 +144,7 @@ Points march(
     auto surface_A = make_surface(p_A, t_A);
     auto surface_B = make_surface(p_B, t_B);
 
+		// If there are two branches, will give the one at +x
 		double INIT = 10.0;
     autodiff::Array3real p(INIT, -INIT, 0);
 
@@ -154,6 +152,7 @@ Points march(
 
 		Point x(3);
     Point x0(3);
+    Points pts;
     int i = 0;
     bool closed = false;
 
