@@ -3,7 +3,7 @@ import TubeProfilePanel from "./components/Panel";
 import { IntersectionParamInput } from "./components/Input";
 import "./App.css";
 import { DEFAULT_PROFILE, PARAMS } from "./constants";
-import { generate_texts, generate_miter_curve } from "./utils/pdf_generator";
+import { generateTexts, generateTemplate } from "./utils/pdf_generator";
 import { surfaceFactory } from "./utils/factory";
 import { project, unroll } from "./utils/transforms";
 import { SpaceCurve, UnrolledCurve } from "./components/Visualization";
@@ -111,16 +111,16 @@ function App() {
 
   async function handleClick() {
     if (worker) {
-      const main_tube = surfaceFactory(mainTubeProfile, mainTubeInputs);
-      const cut_tube = surfaceFactory(cutTubeProfile, cutTubeInputs);
+      const mainTube = surfaceFactory(mainTubeProfile, mainTubeInputs);
+      const cutTube = surfaceFactory(cutTubeProfile, cutTubeInputs);
 
       let intersection;
       try {
         intersection = await calculateIntersection([
-          main_tube.profile,
-          cut_tube.profile,
-          JSON.stringify(main_tube.toDict()),
-          JSON.stringify(cut_tube.toDict()),
+          mainTube.profile,
+          cutTube.profile,
+          JSON.stringify(mainTube.toDict()),
+          JSON.stringify(cutTube.toDict()),
           String.raw`{"theta": ${intersectionAngle}, "phi": ${rotationAngle}, "d": [0.0, 0.0, ${offset}]}`,
         ]);
       } catch (error) {
@@ -128,30 +128,30 @@ function App() {
         return;
       }
 
-      const projected_curve = project(
+      const projectedCurve = project(
         intersectionAngle,
         rotationAngle,
         offset,
         intersection,
       );
-      const unrolled_curve = unroll(projected_curve, cut_tube);
-      setUnrolledCurve(unrolled_curve);
+      const unrolled = unroll(projectedCurve, cutTube);
+      setUnrolledCurve(unrolled);
     }
   }
 
   function handlePDF() {
-    const main_tube = surfaceFactory(mainTubeProfile, mainTubeInputs);
-    const cut_tube = surfaceFactory(cutTubeProfile, cutTubeInputs);
+    const mainTube = surfaceFactory(mainTubeProfile, mainTubeInputs);
+    const cutTube = surfaceFactory(cutTubeProfile, cutTubeInputs);
 
-    const texts = generate_texts(
-      main_tube,
-      cut_tube,
+    const texts = generateTexts(
+      mainTube,
+      cutTube,
       intersectionAngle,
       rotationAngle,
       offset,
     );
 
-    generate_miter_curve(unrolledCurve, cut_tube, texts);
+    generateTemplate(unrolledCurve, cutTube, texts);
   }
 
   return (

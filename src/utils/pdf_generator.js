@@ -1,92 +1,92 @@
 import { jsPDF } from "jspdf";
 
 function draw(doc, increments, perimeter, d, texts) {
-  const box_size = 100;
-  const box_u = 50;
-  const box_v = 50;
-  const v_padding = 5;
+  const boxSize = 100;
+  const boxU = 50;
+  const boxV = 50;
+  const vPadding = 5;
 
   doc.setDrawColor(0, 0, 0);
   doc.setLineWidth(0.5); // 0.5mm stroke width
 
-  doc.lines(increments, box_u, box_v + v_padding + d, [1, 1], "S", false);
+  doc.lines(increments, boxU, boxV + vPadding + d, [1, 1], "S", false);
 
   // Bounding box
   // Top
-  doc.line(box_u, box_v, box_u + perimeter, box_v, "S");
+  doc.line(boxU, boxV, boxU + perimeter, boxV, "S");
   // Bottom
-  doc.line(box_u, box_v + box_size, box_u + perimeter, box_v + box_size, "S");
+  doc.line(boxU, boxV + boxSize, boxU + perimeter, boxV + boxSize, "S");
   // Sides
-  doc.line(box_u, box_v + v_padding + d, box_u, box_v + box_size, "S");
+  doc.line(boxU, boxV + vPadding + d, boxU, boxV + boxSize, "S");
   doc.line(
-    box_u + perimeter,
-    box_v + v_padding + d,
-    box_u + perimeter,
-    box_v + box_size,
+    boxU + perimeter,
+    boxV + vPadding + d,
+    boxU + perimeter,
+    boxV + boxSize,
     "S",
   );
 
   // pi/4 interval indicators
   doc.line(
-    box_u + 0.25 * perimeter,
-    box_v + box_size,
-    box_u + 0.25 * perimeter,
-    box_v - 10,
+    boxU + 0.25 * perimeter,
+    boxV + boxSize,
+    boxU + 0.25 * perimeter,
+    boxV - 10,
     "S",
   );
   doc.line(
-    box_u + 0.5 * perimeter,
-    box_v + box_size,
-    box_u + 0.5 * perimeter,
-    box_v - 10,
+    boxU + 0.5 * perimeter,
+    boxV + boxSize,
+    boxU + 0.5 * perimeter,
+    boxV - 10,
     "S",
   );
   doc.line(
-    box_u + 0.75 * perimeter,
-    box_v + box_size,
-    box_u + 0.75 * perimeter,
-    box_v - 10,
+    boxU + 0.75 * perimeter,
+    boxV + boxSize,
+    boxU + 0.75 * perimeter,
+    boxV - 10,
     "S",
   );
 
   doc.setFontSize(6);
   for (const [i, t] of texts.entries()) {
-    doc.text(t, box_u + (i + 1) * 3, box_v + box_size - 5, { angle: 90 });
+    doc.text(t, boxU + (i + 1) * 3, boxV + boxSize - 5, { angle: 90 });
   }
 }
 
-export function generate_texts(
-  main_tube,
-  cut_tube,
-  intersection_angle,
-  rotation_angle,
+export function generateTexts(
+  mainTube,
+  cutTube,
+  intersectionAngle,
+  rotationAngle,
   offset,
 ) {
   const texts = [];
-  texts.push(`MT (${main_tube.profile}): ${main_tube.info()}`);
-  texts.push(`CT (${cut_tube.profile}): ${cut_tube.info()}`);
-  if (cut_tube.profile == "ovalized") {
+  texts.push(`MT (${mainTube.profile}): ${mainTube.info()}`);
+  texts.push(`CT (${cutTube.profile}): ${cutTube.info()}`);
+  if (cutTube.profile == "ovalized") {
     texts.push(`(Note: CT length is perpendicular to MT cylinder axis)`);
   }
-  texts.push(`Intersection=${intersection_angle} \u00B0`);
-  texts.push(`Axial rotation (w.r.t MT)=${rotation_angle} \u00B0`);
+  texts.push(`Intersection=${intersectionAngle} \u00B0`);
+  texts.push(`Axial rotation (w.r.t MT)=${rotationAngle} \u00B0`);
   texts.push(`CL/CL offset=${offset}mm`);
 
   return texts;
 }
 
-export function generate_miter_curve(unrolled_curve, cut_tube, texts) {
+export function generateTemplate(unrolledCurve, cutTube, texts) {
   const increments = [];
 
-  for (let i = 1; i < unrolled_curve.length; i++) {
+  for (let i = 1; i < unrolledCurve.length; i++) {
     increments.push([
-      unrolled_curve[i][0] - unrolled_curve[i - 1][0],
-      -(unrolled_curve[i][1] - unrolled_curve[i - 1][1]), // Fixes orientation
+      unrolledCurve[i][0] - unrolledCurve[i - 1][0],
+      -(unrolledCurve[i][1] - unrolledCurve[i - 1][1]), // Fixes orientation
     ]);
   }
 
-  const v_max = Math.max(...unrolled_curve.map((x) => x[1]));
-  const v_min = Math.min(...unrolled_curve.map((x) => x[1]));
+  const v_max = Math.max(...unrolledCurve.map((x) => x[1]));
+  const v_min = Math.min(...unrolledCurve.map((x) => x[1]));
   const d = v_max - v_min;
 
   // Initialize jsPDF in portrait mode, millimeters, A4 paper
@@ -96,7 +96,7 @@ export function generate_miter_curve(unrolled_curve, cut_tube, texts) {
     format: "a4",
   });
 
-  draw(doc, increments, cut_tube.perimeter, d, texts.slice(1));
+  draw(doc, increments, cutTube.perimeter, d, texts.slice(1));
 
   doc.setFontSize(10);
   // Template create time

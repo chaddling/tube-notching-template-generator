@@ -3,8 +3,8 @@ import { Line } from "@react-three/drei";
 export function Cylinder({
   inputs,
   length = 200,
-  intersection_angle = 0,
-  rotation_angle = 0,
+  intersectionAngle = 0,
+  rotationAngle = 0,
   position = [0, 0, 0],
   color = "blue",
   show_axes = false,
@@ -14,8 +14,8 @@ export function Cylinder({
       position={position}
       rotation={[
         0,
-        (rotation_angle * Math.PI) / 180,
-        (intersection_angle * Math.PI) / 180,
+        (rotationAngle * Math.PI) / 180,
+        (intersectionAngle * Math.PI) / 180,
       ]}
       castShadow
     >
@@ -29,8 +29,8 @@ export function Cylinder({
 export function OvalizedCylinder({
   inputs,
   length,
-  intersection_angle,
-  rotation_angle,
+  intersectionAngle,
+  rotationAngle,
   position,
   color,
   show_axes = false,
@@ -41,8 +41,8 @@ export function OvalizedCylinder({
       position={position}
       rotation={[
         0,
-        (rotation_angle * Math.PI) / 180,
-        (intersection_angle * Math.PI) / 180,
+        (rotationAngle * Math.PI) / 180,
+        (intersectionAngle * Math.PI) / 180,
       ]}
       castShadow
     >
@@ -56,13 +56,13 @@ export function OvalizedCylinder({
 }
 
 export function TaperedCylinder({ inputs, color, length, show_axes }) {
-  const l_top = length;
-  const l_bot = length;
+  const lTop = length;
+  const lBot = length;
 
   return (
     <group>
-      <mesh position={[0, -0.5 * l_bot, 0]} castShadow>
-        <cylinderGeometry args={[inputs.r_bot, inputs.r_bot, l_bot, 32]} />
+      <mesh position={[0, -0.5 * lBot, 0]} castShadow>
+        <cylinderGeometry args={[inputs.r_bot, inputs.r_bot, lBot, 32]} />
         <meshStandardMaterial color={color} transparent opacity={0.5} />
       </mesh>
       <mesh position={[0, 0.5 * inputs.l_taper, 0]} castShadow>
@@ -70,8 +70,8 @@ export function TaperedCylinder({ inputs, color, length, show_axes }) {
           args={[inputs.r_top, inputs.r_bot, inputs.l_taper, 32]}
         />
         <meshStandardMaterial color={color} transparent opacity={0.5} />
-        <mesh position={[0, 0.5 * inputs.l_taper + 0.5 * l_top, 0]} castShadow>
-          <cylinderGeometry args={[inputs.r_top, inputs.r_top, l_top, 32]} />
+        <mesh position={[0, 0.5 * inputs.l_taper + 0.5 * lTop, 0]} castShadow>
+          <cylinderGeometry args={[inputs.r_top, inputs.r_top, lTop, 32]} />
           <meshStandardMaterial color={color} transparent opacity={0.5} />
         </mesh>
         {show_axes && <axesHelper args={[100]} />}

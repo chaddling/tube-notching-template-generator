@@ -26,4 +26,4 @@ dist-ssr
 # Build
 build/
 build-wasm/
-public/my_app.js
+public/marching_algo.js

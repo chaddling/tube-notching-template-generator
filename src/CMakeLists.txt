@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(wasm_example LANGUAGES CXX)
+project(tube_notching_template_generator LANGUAGES CXX)
 
 # autodiff requires C++17 or newer
 if(NOT CMAKE_BUILD_TYPE)
@@ -28,7 +28,7 @@ FetchContent_Declare(
 )
 
 FetchContent_Declare(
-    json 
+    json
     URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
 )
 
@@ -43,12 +43,12 @@ set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
 
 FetchContent_MakeAvailable(autodiff eigen json)
 
-add_executable(my_app cli.cpp)
-target_link_libraries(my_app PRIVATE autodiff::autodiff Eigen3::Eigen nlohmann_json::nlohmann_json)
+add_executable(marching_algo cli.cpp)
+target_link_libraries(marching_algo PRIVATE autodiff::autodiff Eigen3::Eigen nlohmann_json::nlohmann_json)
 
 if(EMSCRIPTEN)
-    target_compile_options(my_app PRIVATE "-sUSE_SDL=2")
-    target_link_options(my_app PRIVATE 
+    target_compile_options(marching_algo PRIVATE "-sUSE_SDL=2")
+    target_link_options(marching_algo PRIVATE
         "-sWASM=1"
         "-sMODULARIZE=1"
         "-sUSE_SDL=2"

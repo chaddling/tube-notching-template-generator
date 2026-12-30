@@ -33,13 +33,10 @@ export function IntersectionParamInput({
   offset,
   setOffset,
 }) {
-  const intersection_angle = "Intersection angle \u03B8:";
-  const rotation_angle = "Rotation angle \u03C6:";
-
   return (
     <div className="interesction-param-input">
       <div>
-        <p> {intersection_angle}</p>
+        <p> {"Intersection angle \u03B8:"} </p>
         <input
           type="number"
           step="0.1"
@@ -56,7 +53,7 @@ export function IntersectionParamInput({
         ></input>
       </div>
       <div>
-        <p> {rotation_angle}</p>
+        <p> {"Rotation angle \u03C6:"}</p>
         <input
           type="number"
           step="0.1"

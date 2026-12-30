@@ -46,8 +46,8 @@ export function SpaceCurve({
         <Cylinder
           inputs={cutTube}
           length={200}
-          intersection_angle={intersectionAngle}
-          rotation_angle={rotationAngle}
+          intersectionAngle={intersectionAngle}
+          rotationAngle={rotationAngle}
           position={[0, 0, offset]}
           color="red"
           show_axes={false}
@@ -57,8 +57,8 @@ export function SpaceCurve({
         <OvalizedCylinder
           inputs={cutTube}
           length={200}
-          intersection_angle={intersectionAngle}
-          rotation_angle={rotationAngle}
+          intersectionAngle={intersectionAngle}
+          rotationAngle={rotationAngle}
           position={[0, 0, offset]}
           color="red"
           show_axes={true}

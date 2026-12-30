@@ -109,24 +109,24 @@ class TaperedCylinder extends Surface {
   }
 }
 
-function sanitize_args(args) {
-  const sanitized_args = {};
+function sanitizeArgs(args) {
+  const sanitizedArgs = {};
   for (const [key, value] of Object.entries(args)) {
-    const sanitized_key = key.toLowerCase().replace(" ", "_");
-    sanitized_args[sanitized_key] = value;
+    const sanitizedKey = key.toLowerCase().replace(" ", "_");
+    sanitizedArgs[sanitizedKey] = value;
   }
-  return sanitized_args;
+  return sanitizedArgs;
 }
 
 function surfaceFactory(profile, params) {
-  const profile_params = { profile: profile };
-  const sanitized_params = sanitize_args(params);
-  const init_params = { ...profile_params, ...sanitized_params };
+  const profileParams = { profile: profile };
+  const sanitizedParams = sanitizeArgs(params);
+  const initParams = { ...profileParams, ...sanitizedParams };
 
   if (profile == "cylindrical") {
-    return new Cylinder(init_params);
-  } else if (profile == "ovalized") return new OvalizedCylinder(init_params);
-  else if (profile == "tapered") return new TaperedCylinder(init_params);
+    return new Cylinder(initParams);
+  } else if (profile == "ovalized") return new OvalizedCylinder(initParams);
+  else if (profile == "tapered") return new TaperedCylinder(initParams);
 }
 
 export { Cylinder, OvalizedCylinder, TaperedCylinder, surfaceFactory };

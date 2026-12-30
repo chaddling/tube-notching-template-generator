@@ -2,7 +2,7 @@ let modulePromise;
 
 async function getModule() {
   if (!modulePromise) {
-    importScripts("/my_app.js");
+    importScripts("/marching_algo.js");
     modulePromise = self.createMyApp();
   }
   return modulePromise;
@@ -25,16 +25,16 @@ self.addEventListener("message", async ({ data }) => {
       1e-9,
     );
 
-    const parsed_pts = [];
+    const parsedPts = [];
     for (let i = 0; i < pts.size(); i++) {
       const pt = pts.get(i);
-      parsed_pts.push([pt.get(0), pt.get(1), pt.get(2)]);
+      parsedPts.push([pt.get(0), pt.get(1), pt.get(2)]);
       pt.delete();
     }
     self.postMessage({
       response: "results",
       requestId: data.requestId,
-      intersection: parsed_pts,
+      intersection: parsedPts,
     });
   }
 });

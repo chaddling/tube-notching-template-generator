@@ -41,24 +41,24 @@ function project(theta, phi, d, v) {
   return w._data;
 }
 
-function unroll(intersection_curve, cut_tube) {
+function unroll(intersecionCurve, cutTube) {
   let transformed;
 
-  if (cut_tube.profile == "cylindrical") {
-    transformed = intersection_curve.map((x) => [
-      cut_tube.r * Math.atan2(x[2], x[0]),
+  if (cutTube.profile == "cylindrical") {
+    transformed = intersecionCurve.map((x) => [
+      cutTube.r * Math.atan2(x[2], x[0]),
       x[1],
     ]);
     transformed.sort((i, j) => i[0] - j[0]);
-  } else if (cut_tube.profile == "ovalized") {
-    transformed = intersection_curve.map((x) => [Math.atan2(x[2], x[0]), x[1]]);
+  } else if (cutTube.profile == "ovalized") {
+    transformed = intersecionCurve.map((x) => [Math.atan2(x[2], x[0]), x[1]]);
     transformed.sort((i, j) => i[0] - j[0]);
 
     const t0 = transformed[0][0];
     for (let i = 0; i < transformed.length; i++) {
       transformed[i][0] = ellipseArcLength(
-        cut_tube.a,
-        cut_tube.b,
+        cutTube.a,
+        cutTube.b,
         t0,
         transformed[i][0],
       );
