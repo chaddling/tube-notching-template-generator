@@ -1,0 +1,105 @@
+class Surface {
+  constructor(profile) {
+    this.profile = profile;
+  }
+
+  #sanitize(key) {
+    const sanitized = key
+      .split("_")
+      .map((x) => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase())
+      .join(" ");
+    return sanitized;
+  }
+
+  toLabels() {
+    const labels = [];
+    for (const key of Object.keys(this)) {
+      if (key != "profile") {
+        labels.push(this.#sanitize(key));
+      }
+    }
+    return labels;
+  }
+}
+
+class Cylinder extends Surface {
+  constructor({ profile, diameter }) {
+    super(profile);
+    this.diameter = diameter;
+  }
+
+  get r() {
+    return 0.5 * this.diameter;
+  }
+
+  get a() {
+    return this.r;
+  }
+
+  get b() {
+    return this.r;
+  }
+}
+
+class OvalizedCylinder extends Surface {
+  constructor({ profile, width, length }) {
+    super(profile);
+    this.width = width;
+    this.length = length;
+  }
+
+  get a() {
+    return 0.5 * this.width;
+  }
+
+  get b() {
+    return 0.5 * this.length;
+  }
+}
+
+class TaperedCylinder extends Surface {
+  constructor({ profile, diameter_top, diameter_bottom, taper_length }) {
+    super(profile);
+    this.diameter_top = diameter_top;
+    this.diameter_bottom = diameter_bottom;
+    this.taper_length = taper_length;
+  }
+
+  get r_top() {
+    return 0.5 * this.diameter_top;
+  }
+
+  get r_bot() {
+    return 0.5 * this.diameter_bottom;
+  }
+
+  get l_taper() {
+    return this.taper_length;
+  }
+
+  r(v) {
+    return this.r_bot + ((this.r_top - this.r_bot) * v) / this.l_taper;
+  }
+}
+
+function sanitize_args(args) {
+  const sanitized_args = {};
+  for (const [key, value] of Object.entries(args)) {
+    const sanitized_key = key.toLowerCase().replace(" ", "_");
+    sanitized_args[sanitized_key] = value;
+  }
+  return sanitized_args;
+}
+
+function surfaceFactory(profile, params) {
+  const profile_params = { profile: profile };
+  const sanitized_params = sanitize_args(params);
+  const init_params = { ...profile_params, ...sanitized_params };
+
+  if (profile == "cylindrical") {
+    return new Cylinder(init_params);
+  } else if (profile == "ovalized") return new OvalizedCylinder(init_params);
+  else if (profile == "tapered") return new TaperedCylinder(init_params);
+}
+
+export { Cylinder, OvalizedCylinder, TaperedCylinder, surfaceFactory };

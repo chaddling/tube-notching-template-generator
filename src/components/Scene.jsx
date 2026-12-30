@@ -6,17 +6,23 @@ import {
   IntersectionCurve,
   TaperedCylinder,
 } from "./Geometry";
+import { post_process } from "../utils/transforms";
 
 export default function Scene({
-  mainTubeProfile,
-  cutTubeProfile,
-  mainTubeInputs,
-  cutTubeInputs,
+  mainTube,
+  cutTube,
   intersectionAngle = 90,
   rotationAngle = 0,
   offset = 0,
-  intersectionCurve = [[0, 0, 0]],
+  intersectionCurve = [],
 }) {
+  const inputs = post_process(
+    intersectionAngle,
+    rotationAngle,
+    offset,
+    intersectionCurve,
+  );
+
   return (
     <Canvas shadows>
       <PerspectiveCamera makeDefault position={[100, 100, 100]} />
@@ -29,28 +35,33 @@ export default function Scene({
       <directionalLight position={[50, 50, 50]} intensity={2} castShadow />
 
       {/* Main tube */}
-      {mainTubeProfile == "cylindrical" && (
-        <Cylinder inputs={mainTubeInputs} color="blue" />
+      {mainTube.profile == "cylindrical" && (
+        <Cylinder inputs={mainTube} color="blue" show_axes={true} />
       )}
-      {mainTubeProfile == "tapered" && (
-        <TaperedCylinder inputs={mainTubeInputs} color="blue" />
+      {mainTube.profile == "tapered" && (
+        <TaperedCylinder
+          inputs={mainTube}
+          color="blue"
+          length={20}
+          show_axes={true}
+        />
       )}
 
       {/* Cut tube */}
-      {cutTubeProfile == "cylindrical" && (
+      {cutTube.profile == "cylindrical" && (
         <Cylinder
-          inputs={cutTubeInputs}
+          inputs={cutTube}
           length={200}
           intersection_angle={intersectionAngle}
           rotation_angle={rotationAngle}
           position={[0, 0, offset]}
           color="red"
-          show_axes={true}
+          show_axes={false}
         />
       )}
-      {cutTubeProfile == "ovalized" && (
+      {cutTube.profile == "ovalized" && (
         <OvalizedCylinder
-          inputs={cutTubeInputs}
+          inputs={cutTube}
           length={200}
           intersection_angle={intersectionAngle}
           rotation_angle={rotationAngle}
@@ -61,13 +72,9 @@ export default function Scene({
       )}
 
       {/* Intersection curve */}
-      <IntersectionCurve
-        inputs={intersectionCurve}
-        intersection_angle={intersectionAngle}
-        rotation_angle={rotationAngle}
-        position={[0, 0, offset]}
-        color="green"
-      />
+      {intersectionCurve.length > 0 && (
+        <IntersectionCurve inputs={inputs} color="green" />
+      )}
     </Canvas>
   );
 }

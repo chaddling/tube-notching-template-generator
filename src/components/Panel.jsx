@@ -1,28 +1,29 @@
 import TubeProfileSelector from "./Selector";
 import { TubeParamInput } from "./Input";
+import { surfaceFactory } from "../utils/factory";
 
 export default function TubeProfilePanel({
   name,
-  params,
   profile,
   setProfile,
   inputs,
   setInputs,
+  notAllowed,
 }) {
   return (
     <div>
       <TubeProfileSelector
         name={name}
-        params={params}
-        value={profile}
+        profile={profile}
+        notAllowed={notAllowed}
         onChange={(e) => setProfile(e.target.value)}
       />
-      {params
-        .filter((x) => x.profile == profile)[0]
-        .defaults.map((x) => (
+      {surfaceFactory(profile, inputs)
+        .toLabels()
+        .map((x) => (
           <TubeParamInput
-            key={x.label}
-            label={x.label}
+            key={x}
+            label={x}
             inputs={inputs}
             setInputs={setInputs}
           />

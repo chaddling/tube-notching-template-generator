@@ -19,9 +19,9 @@ const TAPERED_PARAMS = {
   profile: "tapered",
   label: "Tapered",
   defaults: [
-    { label: "Diameter Top", value: 46.0 },
-    { label: "Diameter Bottom", value: 56.0 },
-    { label: "Taper Length", value: 245.0 },
+    { label: "Diameter Top", value: 40.0 },
+    { label: "Diameter Bottom", value: 60.0 },
+    { label: "Taper Length", value: 70.0 },
   ],
 };
 

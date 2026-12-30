@@ -4,22 +4,9 @@ import { IntersectionParamInput } from "./components/Input";
 import Scene from "./components/Scene";
 import "./App.css";
 import { DEFAULT_PROFILE, PARAMS } from "./constants";
-import { solve_intersection } from "./tool/solver";
-import generate_miter_curve from "./tool/pdf_generator";
-
-// FOCUS ON NOW (Functionality complete)
-// 0. Better handling of branches of solutions (include both +/- parts for certain intersection scenarios)
-// 1. Make the app look better, add appropriate divs - a new section for
-// 2. Add tests
-// 3. Add explainers for how the app works
-// 4. Publishing to github
-
-// TODOS
-// - Refresh persistence
-// - Improve initial render (per-tube profile)
-// - the unrolled curve of intersection in an area on the screen
-// - Parameter: thickness, traces an additional curve
-// - Disallow certain tube profile combination
+import solve_intersection from "./utils/solver";
+import generate_miter_curve from "./utils/pdf_generator";
+import { surfaceFactory } from "./utils/factory";
 
 function parseDefaults(params) {
   return params.reduce((accumulator, paramGroup) => {
@@ -30,16 +17,6 @@ function parseDefaults(params) {
     }
     return accumulator;
   }, {});
-}
-
-// Pretty terrible!
-function parseProfile(profile, inputs, params) {
-  const ks = params
-    .filter((p) => p.profile == profile)[0]
-    .defaults.map((x) => x.label);
-  const parsed = Object.fromEntries(ks.map((x) => [x, inputs[x]]));
-
-  return JSON.stringify(parsed);
 }
 
 function App() {
@@ -85,15 +62,17 @@ function App() {
   }, []);
 
   function handleClick() {
-    // PARAMETRIC EQUATIONS
     const intersection_curve = solve_intersection(
-      cutTubeProfile,
-      mainTubeInputs,
-      cutTubeInputs,
+      surfaceFactory(mainTubeProfile, mainTubeInputs),
+      surfaceFactory(cutTubeProfile, cutTubeInputs),
       intersectionAngle,
       rotationAngle,
       offset,
     );
+    // Add here, do the required post-processing that is currently done
+    // in pdf_generator.js
+
+    // This might depend on the un-processed curve?
     setIntersectionCurve(intersection_curve);
 
     // MARCHING ALGORITHM SOLVER
@@ -112,11 +91,11 @@ function App() {
   }
 
   function handlePDF() {
+    // this should be the post-processed curve!
     generate_miter_curve(
       intersectionCurve,
-      cutTubeProfile,
-      cutTubeInputs
-    )
+      surfaceFactory(cutTubeProfile, cutTubeInputs),
+    );
   }
 
   return (
@@ -128,21 +107,21 @@ function App() {
           <div className="tube-profile-panel">
             <TubeProfilePanel
               name="Main tube"
-              params={PARAMS}
               profile={mainTubeProfile}
               setProfile={setMainTubeProfile}
               inputs={mainTubeInputs}
               setInputs={setMainTubeInputs}
+              notAllowed={["ovalized"]}
             />
           </div>
           <div className="tube-profile-panel">
             <TubeProfilePanel
               name="Cut tube"
-              params={PARAMS}
               profile={cutTubeProfile}
               setProfile={setCutTubeProfile}
               inputs={cutTubeInputs}
               setInputs={setCutTubeInputs}
+              notAllowed={["tapered"]}
             />
           </div>
           <div className="intersection-panel">
@@ -159,7 +138,11 @@ function App() {
             {" "}
             Visualize Miter{" "}
           </button>
-          <button className="save-button" onClick={handlePDF} disabled={JSON.stringify(intersectionCurve) === "[[0,0,0]]"}>
+          <button
+            className="save-button"
+            onClick={handlePDF}
+            disabled={intersectionCurve.length == 0}
+          >
             {" "}
             Save To PDF{" "}
           </button>
@@ -167,10 +150,8 @@ function App() {
         <main>
           <div className="tube-visualization">
             <Scene
-              mainTubeProfile={mainTubeProfile}
-              cutTubeProfile={cutTubeProfile}
-              mainTubeInputs={mainTubeInputs}
-              cutTubeInputs={cutTubeInputs}
+              mainTube={surfaceFactory(mainTubeProfile, mainTubeInputs)}
+              cutTube={surfaceFactory(cutTubeProfile, cutTubeInputs)}
               intersectionAngle={intersectionAngle}
               rotationAngle={rotationAngle}
               offset={offset}
