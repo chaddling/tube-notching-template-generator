@@ -4,9 +4,9 @@ import { IntersectionParamInput } from "./components/Input";
 import Scene from "./components/Scene";
 import "./App.css";
 import { DEFAULT_PROFILE, PARAMS } from "./constants";
-import solve_intersection from "./utils/solver";
 import generate_miter_curve from "./utils/pdf_generator";
 import { surfaceFactory } from "./utils/factory";
+import { project } from "./utils/transforms";
 
 function parseDefaults(params) {
   return params.reduce((accumulator, paramGroup) => {
@@ -80,11 +80,13 @@ function App() {
   }
 
   function handlePDF() {
-    // this should be the post-processed curve!
-    generate_miter_curve(
+    const p = project(
+      intersectionAngle,
+      rotationAngle,
+      offset,
       intersectionCurve,
-      surfaceFactory(cutTubeProfile, cutTubeInputs),
     );
+    generate_miter_curve(p, surfaceFactory(cutTubeProfile, cutTubeInputs));
   }
 
   return (

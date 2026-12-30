@@ -8,7 +8,7 @@ function rotate(theta, phi, v) {
     [-sin(phi) * cos(theta), sin(phi) * sin(theta), cos(phi)],
   ]);
 
-  return multiply(v, transpose(m));
+  return multiply(v, m);
 }
 
 function translate(d, v) {
@@ -17,11 +17,7 @@ function translate(d, v) {
   return add(v, w);
 }
 
-function post_process(theta, phi, d, v) {
-  if (v.length == 0) {
-    return [];
-  }
-
+function project(theta, phi, d, v) {
   const theta_rad = (theta * Math.PI) / 180;
   const phi_rad = (phi * Math.PI) / 180;
 
@@ -31,4 +27,4 @@ function post_process(theta, phi, d, v) {
   return w._data;
 }
 
-export { post_process };
+export { project };

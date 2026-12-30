@@ -147,14 +147,13 @@ Points march(
     auto surface_A = make_surface(p_A, t_A);
     auto surface_B = make_surface(p_B, t_B);
 
-    // Dumb initialization
-    double eps = 0.01;
-    autodiff::Array3real p(eps, eps, eps);
-    Point x(3);
+		double INIT = 10.0;
+    autodiff::Array3real p(INIT, -INIT, 0);
 
     correct(p, surface_A, surface_B, tol);
 
-    Point x0;
+		Point x(3);
+    Point x0(3);
     int i = 0;
     bool closed = false;
 
@@ -191,14 +190,6 @@ Points march(
 
     return pts;
 };
-
-// TODO
-// we should also interpolate the output v(u) in c++
-// this means we have to rotate the (x, y, z) computed from march() into some local coordinates
-// or we can use PCA (find the axial direction of the points)
-Points interpolate(Points pts){
-
-}
 
 #ifdef __EMSCRIPTEN__
     EMSCRIPTEN_BINDINGS(my_module) {
