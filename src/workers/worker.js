@@ -1,12 +1,8 @@
 let modulePromise;
 
-async function getModule() {
+async function getModule(wasmUrl) {
   if (!modulePromise) {
-    const wasmUrl = new URL(
-      `${import.meta.env.BASE_URL}marching_algo.js`,
-      self.location.origin,
-    );
-    importScripts(wasmUrl.href);
+    importScripts(wasmUrl);
     modulePromise = self.createMyApp();
   }
   return modulePromise;
@@ -14,10 +10,10 @@ async function getModule() {
 
 self.addEventListener("message", async ({ data }) => {
   if (data.action === "load") {
-    await getModule();
+    await getModule(data.wasmUrl);
     self.postMessage({ response: "loaded" });
   } else if (data.action === "calculate_intersection") {
-    const module = await getModule();
+    const module = await getModule(data.wasmUrl);
 
     const pts = module.march(
       data.parameters[0],

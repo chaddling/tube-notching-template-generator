@@ -8,6 +8,13 @@ import { surfaceFactory } from "./utils/factory";
 import { project, unroll } from "./utils/transforms";
 import { SpaceCurve, UnrolledCurve } from "./components/Visualization";
 
+function getWasmUrl() {
+  return new URL(
+    `${import.meta.env.BASE_URL}marching_algo.js`,
+    window.location.href,
+  ).href;
+}
+
 function parseDefaults(params) {
   return params.reduce((accumulator, paramGroup) => {
     if (paramGroup.defaults && Array.isArray(paramGroup.defaults)) {
@@ -54,7 +61,7 @@ function App() {
     };
 
     const worker = createWorker();
-    worker.postMessage({ action: "load" });
+    worker.postMessage({ action: "load", wasmUrl: getWasmUrl() });
 
     setWorker(worker);
 
@@ -101,6 +108,7 @@ function App() {
           action: "calculate_intersection",
           requestId,
           parameters,
+          wasmUrl: getWasmUrl(),
         });
       } catch (error) {
         cleanup();
