@@ -1,12 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import TubeProfilePanel from "./components/Panel";
 import { IntersectionParamInput } from "./components/Input";
+import MiterCurvePlot from "./components/Plot";
 import Scene from "./components/Scene";
 import "./App.css";
 import { DEFAULT_PROFILE, PARAMS } from "./constants";
 import generate_miter_curve from "./utils/pdf_generator";
 import { surfaceFactory } from "./utils/factory";
-import { project } from "./utils/transforms";
+import { project, unroll } from "./utils/transforms";
 
 function parseDefaults(params) {
   return params.reduce((accumulator, paramGroup) => {
@@ -32,7 +33,9 @@ function App() {
   const [offset, setOffset] = useState(0);
 
   const [intersectionCurve, setIntersectionCurve] = useState([]);
+  const [unrolledCurve, setUnrolledCurve] = useState([]);
   const [worker, setWorker] = useState(null);
+  const nextRequestId = useRef(0);
 
   useEffect(() => {
     const createWorker = () => {
@@ -61,32 +64,87 @@ function App() {
     };
   }, []);
 
-  function handleClick() {
+  function calculateIntersection(parameters) {
+    const requestId = nextRequestId.current++;
+
+    return new Promise((resolve, reject) => {
+      const cleanup = () => {
+        worker.removeEventListener("message", handleMessage);
+        worker.removeEventListener("error", handleError);
+        worker.removeEventListener("messageerror", handleMessageError);
+      };
+
+      const handleMessage = ({ data }) => {
+        if (data.response !== "results" || data.requestId !== requestId) {
+          return;
+        }
+
+        cleanup();
+        resolve(data.intersection);
+      };
+
+      const handleError = (event) => {
+        cleanup();
+        reject(event.error ?? new Error(event.message));
+      };
+
+      const handleMessageError = () => {
+        cleanup();
+        reject(new Error("Could not read the worker response."));
+      };
+
+      worker.addEventListener("message", handleMessage);
+      worker.addEventListener("error", handleError);
+      worker.addEventListener("messageerror", handleMessageError);
+
+      try {
+        worker.postMessage({
+          action: "calculate_intersection",
+          requestId,
+          parameters,
+        });
+      } catch (error) {
+        cleanup();
+        reject(error);
+      }
+    });
+  }
+
+  async function handleClick() {
     if (worker) {
       const main_tube = surfaceFactory(mainTubeProfile, mainTubeInputs);
       const cut_tube = surfaceFactory(cutTubeProfile, cutTubeInputs);
 
-      worker.postMessage({
-        action: "calculate_intersection",
-        parameters: [
+      let intersection;
+      try {
+        intersection = await calculateIntersection([
           main_tube.profile,
           cut_tube.profile,
           JSON.stringify(main_tube.toDict()),
           JSON.stringify(cut_tube.toDict()),
           String.raw`{"theta": ${intersectionAngle}, "phi": ${rotationAngle}, "d": [0.0, 0.0, ${offset}]}`,
-        ],
-      });
+        ]);
+      } catch (error) {
+        console.error("Failed to calculate intersection:", error);
+        return;
+      }
+
+      const projected_curve = project(
+        intersectionAngle,
+        rotationAngle,
+        offset,
+        intersection,
+      );
+      const unrolled_curve = unroll(projected_curve, cut_tube);
+      setUnrolledCurve(unrolled_curve);
     }
   }
 
   function handlePDF() {
-    const p = project(
-      intersectionAngle,
-      rotationAngle,
-      offset,
-      intersectionCurve,
+    generate_miter_curve(
+      unrolledCurve,
+      surfaceFactory(cutTubeProfile, cutTubeInputs),
     );
-    generate_miter_curve(p, surfaceFactory(cutTubeProfile, cutTubeInputs));
   }
 
   return (
@@ -132,7 +190,7 @@ function App() {
           <button
             className="save-button"
             onClick={handlePDF}
-            disabled={intersectionCurve.length == 0}
+            disabled={unrolledCurve.length == 0}
           >
             {" "}
             Save To PDF{" "}
@@ -150,7 +208,10 @@ function App() {
             />
           </div>
           <div className="miter-curve-visualization">
-            <p> HELLO </p>
+            <MiterCurvePlot
+              curve={unrolledCurve}
+              xlim={surfaceFactory(cutTubeProfile, cutTubeInputs).perimeter}
+            />
           </div>
         </main>
       </div>

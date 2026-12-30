@@ -1,3 +1,5 @@
+import { ellipseArcLength } from "./transforms";
+
 class Surface {
   constructor(profile) {
     this.profile = profile;
@@ -44,6 +46,10 @@ class Cylinder extends Surface {
   get r() {
     return 0.5 * this.diameter;
   }
+
+  get perimeter() {
+    return 2 * this.r * Math.PI;
+  }
 }
 
 class OvalizedCylinder extends Surface {
@@ -59,6 +65,10 @@ class OvalizedCylinder extends Surface {
 
   get b() {
     return 0.5 * this.length;
+  }
+
+  get perimeter() {
+    return ellipseArcLength(this.a, this.b, 0, 2 * Math.PI);
   }
 }
 

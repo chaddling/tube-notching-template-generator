@@ -1,4 +1,18 @@
-import { cos, sin, matrix, multiply, add, transpose } from "mathjs";
+import { cos, sin, matrix, multiply, add } from "mathjs";
+
+function ellipseArcLength(a, b, startAngle, endAngle, segments = 10000) {
+  if (segments % 2 !== 0) segments += 1; // Simpson's rule requires an even count
+
+  const speed = (t) => Math.hypot(a * Math.cos(t), b * Math.sin(t));
+  const h = (endAngle - startAngle) / segments;
+
+  let sum = speed(startAngle) + speed(endAngle);
+  for (let i = 1; i < segments; i++) {
+    const t = startAngle + i * h;
+    sum += (i % 2 === 0 ? 2 : 4) * speed(t);
+  }
+  return (h / 3) * sum;
+}
 
 function rotate(theta, phi, v) {
   // Extrinsic rotation, R = Ry*Rz
@@ -27,4 +41,31 @@ function project(theta, phi, d, v) {
   return w._data;
 }
 
-export { project };
+function unroll(intersection_curve, cut_tube) {
+  let transformed;
+
+  if (cut_tube.profile == "cylindrical") {
+    transformed = intersection_curve.map((x) => [
+      cut_tube.r * Math.atan2(x[2], x[0]),
+      x[1],
+    ]);
+    transformed.sort((i, j) => i[0] - j[0]);
+  } else if (cut_tube.profile == "ovalized") {
+    transformed = intersection_curve.map((x) => [Math.atan2(x[2], x[0]), x[1]]);
+    transformed.sort((i, j) => i[0] - j[0]);
+
+    const t0 = transformed[0][0];
+    for (let i = 0; i < transformed.length; i++) {
+      transformed[i][0] = ellipseArcLength(
+        cut_tube.a,
+        cut_tube.b,
+        t0,
+        transformed[i][0],
+      );
+    }
+  }
+
+  return transformed;
+}
+
+export { project, unroll, ellipseArcLength };

@@ -31,6 +31,10 @@ self.addEventListener("message", async ({ data }) => {
       parsed_pts.push([pt.get(0), pt.get(1), pt.get(2)]);
       pt.delete();
     }
-    self.postMessage({ response: "results", intersection: parsed_pts });
+    self.postMessage({
+      response: "results",
+      requestId: data.requestId,
+      intersection: parsed_pts,
+    });
   }
 });
