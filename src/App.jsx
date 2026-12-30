@@ -3,7 +3,7 @@ import TubeProfilePanel from "./components/Panel";
 import { IntersectionParamInput } from "./components/Input";
 import "./App.css";
 import { DEFAULT_PROFILE, PARAMS } from "./constants";
-import generate_miter_curve from "./utils/pdf_generator";
+import { generate_texts, generate_miter_curve } from "./utils/pdf_generator";
 import { surfaceFactory } from "./utils/factory";
 import { project, unroll } from "./utils/transforms";
 import { SpaceCurve, UnrolledCurve } from "./components/Visualization";
@@ -140,10 +140,18 @@ function App() {
   }
 
   function handlePDF() {
-    generate_miter_curve(
-      unrolledCurve,
-      surfaceFactory(cutTubeProfile, cutTubeInputs),
+    const main_tube = surfaceFactory(mainTubeProfile, mainTubeInputs);
+    const cut_tube = surfaceFactory(cutTubeProfile, cutTubeInputs);
+
+    const texts = generate_texts(
+      main_tube,
+      cut_tube,
+      intersectionAngle,
+      rotationAngle,
+      offset,
     );
+
+    generate_miter_curve(unrolledCurve, cut_tube, texts);
   }
 
   return (

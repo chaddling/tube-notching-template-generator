@@ -35,6 +35,10 @@ class Surface {
     }
     return results;
   }
+
+  info() {
+    throw new Error("Implement info() method for miter template texts.");
+  }
 }
 
 class Cylinder extends Surface {
@@ -49,6 +53,10 @@ class Cylinder extends Surface {
 
   get perimeter() {
     return 2 * this.r * Math.PI;
+  }
+
+  info() {
+    return `diam=${this.diameter}mm, circumference=${Number(this.perimeter).toFixed(2)}mm`;
   }
 }
 
@@ -70,6 +78,10 @@ class OvalizedCylinder extends Surface {
   get perimeter() {
     return ellipseArcLength(this.a, this.b, 0, 2 * Math.PI);
   }
+
+  info() {
+    return `width=${this.width}mm, length=${this.length}mm, circumference=${Number(this.perimeter).toFixed(2)}mm`;
+  }
 }
 
 class TaperedCylinder extends Surface {
@@ -90,6 +102,10 @@ class TaperedCylinder extends Surface {
 
   get l_taper() {
     return this.taper_length;
+  }
+
+  info() {
+    return `diam top=${this.diamter_top}, diam bot=${this.diameter_bot}, taper=${this.taper_length}`;
   }
 }
 
