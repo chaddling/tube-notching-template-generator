@@ -129,4 +129,4 @@ function surfaceFactory(profile, params) {
   else if (profile == "tapered") return new TaperedCylinder(initParams);
 }
 
-export { Cylinder, OvalizedCylinder, TaperedCylinder, surfaceFactory };
+export { surfaceFactory };
