@@ -6,7 +6,6 @@ import {
   IntersectionCurve,
   TaperedCylinder,
 } from "./Geometry";
-import { post_process } from "../utils/transforms";
 
 export default function Scene({
   mainTube,
@@ -16,13 +15,6 @@ export default function Scene({
   offset = 0,
   intersectionCurve = [],
 }) {
-  const inputs = post_process(
-    intersectionAngle,
-    rotationAngle,
-    offset,
-    intersectionCurve,
-  );
-
   return (
     <Canvas shadows>
       <PerspectiveCamera makeDefault position={[100, 100, 100]} />
@@ -73,7 +65,7 @@ export default function Scene({
 
       {/* Intersection curve */}
       {intersectionCurve.length > 0 && (
-        <IntersectionCurve inputs={inputs} color="green" />
+        <IntersectionCurve inputs={intersectionCurve} color="green" />
       )}
     </Canvas>
   );

@@ -24,6 +24,6 @@ dist-ssr
 *.sw?
 
 # Build
-build/*
-wasm-build/*
+build/
+build-wasm/
 public/my_app.js

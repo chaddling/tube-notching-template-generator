@@ -13,7 +13,7 @@ autodiff::Array3real transform(autodiff::Array3real& x, TransformParams& p){
     autodiff::real yp = -sin(theta)*cos(phi)*(x[0] - p.d[0]) + sin(theta)*sin(phi)*(x[2] - p.d[2]) + cos(theta)*(x[1]-p.d[1]);
     autodiff::real zp = sin(phi)*(x[0] - p.d[0]) + cos(phi)*(x[2] - p.d[2]);
 
-    autodiff::Array3real transformed(xp, yp, zp); 
+    autodiff::Array3real transformed(xp, yp, zp);
     return transformed;
 }
 

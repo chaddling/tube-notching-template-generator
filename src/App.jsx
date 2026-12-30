@@ -62,32 +62,23 @@ function App() {
   }, []);
 
   function handleClick() {
-    const intersection_curve = solve_intersection(
-      surfaceFactory(mainTubeProfile, mainTubeInputs),
-      surfaceFactory(cutTubeProfile, cutTubeInputs),
-      intersectionAngle,
-      rotationAngle,
-      offset,
-    );
-    // Add here, do the required post-processing that is currently done
-    // in pdf_generator.js
+    if (worker) {
+      const main_tube = surfaceFactory(mainTubeProfile, mainTubeInputs);
+      const cut_tube = surfaceFactory(cutTubeProfile, cutTubeInputs);
 
-    // This might depend on the un-processed curve?
-    setIntersectionCurve(intersection_curve);
+      console.log(JSON.stringify(main_tube.toDict()));
 
-    // MARCHING ALGORITHM SOLVER
-    // if (worker) {
-    //   worker.postMessage({
-    //     action: "calculate_intersection",
-    //     parameters: [
-    //       mainTubeProfile,
-    //       cutTubeProfile,
-    //       parseProfile(mainTubeProfile, mainTubeInputs, PARAMS),
-    //       parseProfile(cutTubeProfile, cutTubeInputs, PARAMS),
-    //       String.raw`{"theta": ${intersectionAngle}, "phi": ${rotationAngle}, "d": [0.0, 0.0, ${offset}]}`,
-    //     ],
-    //   });
-    // }
+      worker.postMessage({
+        action: "calculate_intersection",
+        parameters: [
+          main_tube.profile,
+          cut_tube.profile,
+          JSON.stringify(main_tube.toDict()),
+          JSON.stringify(cut_tube.toDict()),
+          String.raw`{"theta": ${intersectionAngle}, "phi": ${rotationAngle}, "d": [0.0, 0.0, ${offset}]}`,
+        ],
+      });
+    }
   }
 
   function handlePDF() {

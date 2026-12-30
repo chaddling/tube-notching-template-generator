@@ -4,7 +4,7 @@ cli:
 	cmake -S src/ -B build && cmake --build build
 
 wasm:
-	emcmake cmake -S src/ -B wasm-build && cmake --build wasm-build && cp ./wasm-build/my_app.js ./public/my_app.js
+	emcmake cmake -S src/ -B build-wasm && cmake --build build-wasm && cp ./build-wasm/my_app.js ./public/my_app.js
 	echo "Build and copied my_app.js to frontend/public/"
 
 app:

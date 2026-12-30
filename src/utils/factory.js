@@ -20,6 +20,19 @@ class Surface {
     }
     return labels;
   }
+
+  toDict() {
+    const proto = Object.getPrototypeOf(this);
+    const descriptors = Object.getOwnPropertyDescriptors(proto);
+    const results = {};
+
+    for (const [key, descriptor] of Object.entries(descriptors)) {
+      if (typeof descriptor.get === "function") {
+        results[key] = this[key];
+      }
+    }
+    return results;
+  }
 }
 
 class Cylinder extends Surface {
@@ -30,14 +43,6 @@ class Cylinder extends Surface {
 
   get r() {
     return 0.5 * this.diameter;
-  }
-
-  get a() {
-    return this.r;
-  }
-
-  get b() {
-    return this.r;
   }
 }
 
@@ -75,10 +80,6 @@ class TaperedCylinder extends Surface {
 
   get l_taper() {
     return this.taper_length;
-  }
-
-  r(v) {
-    return this.r_bot + ((this.r_top - this.r_bot) * v) / this.l_taper;
   }
 }
 
