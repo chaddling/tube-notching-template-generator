@@ -14,31 +14,23 @@ function ellipseArcLength(a, b, startAngle, endAngle, segments = 10000) {
   return (h / 3) * sum;
 }
 
-function rotate(theta, phi, v) {
-  // Extrinsic rotation, R = Ry*Rz
-  const m = matrix([
-    [cos(phi) * cos(theta), -cos(phi) * sin(theta), sin(phi)],
-    [sin(theta), cos(theta), 0],
-    [-sin(phi) * cos(theta), sin(phi) * sin(theta), cos(phi)],
-  ]);
-
-  return multiply(v, m);
-}
-
-function translate(d, v) {
-  // d = [dx, dy, dz]
-  const w = Array.from({ length: v.size()[0] }, (_, i) => d);
-  return add(v, w);
-}
-
 function project(theta, phi, d, v) {
+  // To project back to the y-aligned surface, we need to do the exact same
+  // operation as in parametrizations::transform
   const thetaRad = (theta * Math.PI) / 180;
   const phiRad = (phi * Math.PI) / 180;
 
-  let w = rotate(thetaRad, phiRad, v);
-  w = translate([0, 0, d], w);
+  const t = Array.from({ length: v.length }, (_, i) => [0, 0, -d]);
+  const w = add(v, t)
 
-  return w._data;
+  const m = matrix([
+    [cos(thetaRad) * cos(phiRad), sin(thetaRad), -cos(thetaRad)*sin(phiRad)],
+    [-sin(thetaRad)*cos(phiRad), cos(thetaRad), sin(thetaRad)*sin(phiRad)],
+    [sin(phiRad), 0, cos(phiRad)],
+  ]);
+
+  const r = multiply(w, m)
+  return r._data;
 }
 
 function unroll(intersecionCurve, cutTube) {

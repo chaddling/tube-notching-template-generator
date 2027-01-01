@@ -9,9 +9,9 @@ autodiff::Array3real transform(autodiff::Array3real& x, TransformParams& p){
     double theta = p.theta * pi / 180.0;
     double phi = p.phi * pi / 180.0;
 
-    autodiff::real xp = cos(theta)*cos(phi)*(x[0] - p.d[0]) - cos(theta)*sin(phi)*(x[2] - p.d[2]) + sin(theta)*(x[1]-p.d[1]);
-    autodiff::real yp = -sin(theta)*cos(phi)*(x[0] - p.d[0]) + sin(theta)*sin(phi)*(x[2] - p.d[2]) + cos(theta)*(x[1]-p.d[1]);
-    autodiff::real zp = sin(phi)*(x[0] - p.d[0]) + cos(phi)*(x[2] - p.d[2]);
+    autodiff::real xp = cos(theta)*cos(phi)*(x[0]-p.d[0]) + sin(theta)*(x[1]-p.d[1]) - cos(theta)*sin(phi)*(x[2]-p.d[2]);
+    autodiff::real yp = -sin(theta)*cos(phi)*(x[0]-p.d[0]) + cos(theta)*(x[1]-p.d[1]) + sin(theta)*sin(phi)*(x[2]-p.d[2]);
+    autodiff::real zp = sin(phi)*(x[0]-p.d[0]) + cos(phi)*(x[2]-p.d[2]);
 
     autodiff::Array3real transformed(xp, yp, zp);
     return transformed;
