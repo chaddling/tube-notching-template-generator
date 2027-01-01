@@ -21,15 +21,15 @@ function project(theta, phi, d, v) {
   const phiRad = (phi * Math.PI) / 180;
 
   const t = Array.from({ length: v.length }, (_, i) => [0, 0, -d]);
-  const w = add(v, t)
+  const w = add(v, t);
 
   const m = matrix([
-    [cos(thetaRad) * cos(phiRad), sin(thetaRad), -cos(thetaRad)*sin(phiRad)],
-    [-sin(thetaRad)*cos(phiRad), cos(thetaRad), sin(thetaRad)*sin(phiRad)],
+    [cos(thetaRad) * cos(phiRad), sin(thetaRad), -cos(thetaRad) * sin(phiRad)],
+    [-sin(thetaRad) * cos(phiRad), cos(thetaRad), sin(thetaRad) * sin(phiRad)],
     [sin(phiRad), 0, cos(phiRad)],
   ]);
 
-  const r = multiply(w, transpose(m))
+  const r = multiply(w, transpose(m));
   return r._data;
 }
 

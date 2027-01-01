@@ -12,9 +12,7 @@ import {
 export function SpaceCurve({
   mainTube,
   cutTube,
-  intersectionAngle = 90,
-  rotationAngle = 0,
-  offset = 0,
+  intersectionParams,
   intersectionCurve = [],
 }) {
   return (
@@ -46,9 +44,9 @@ export function SpaceCurve({
         <Cylinder
           inputs={cutTube}
           length={200}
-          intersectionAngle={intersectionAngle}
-          rotationAngle={rotationAngle}
-          position={[0, 0, offset]}
+          intersectionAngle={intersectionParams.intersectionAngle}
+          rotationAngle={intersectionParams.rotationAngle}
+          position={[0, 0, intersectionParams.clOffset]}
           color="red"
           show_axes={false}
         />
@@ -57,9 +55,9 @@ export function SpaceCurve({
         <OvalizedCylinder
           inputs={cutTube}
           length={200}
-          intersectionAngle={intersectionAngle}
-          rotationAngle={rotationAngle}
-          position={[0, 0, offset]}
+          intersectionAngle={intersectionParams.intersectionAngle}
+          rotationAngle={intersectionParams.rotationAngle}
+          position={[0, 0, intersectionParams.clOffset]}
           color="red"
           show_axes={true}
         />

@@ -25,6 +25,13 @@ const TAPERED_PARAMS = {
   ],
 };
 
+const INTERSECTION_PARAMS = {
+  intersectionAngle: 90,
+  rotationAngle: 0,
+  clOffset: 0,
+  compundMiter: 1,
+};
+
 const PARAMS = [CYLINDRICAL_PARAMS, OVALIZED_PARAMS, TAPERED_PARAMS];
 
-export { DEFAULT_PROFILE, PARAMS };
+export { DEFAULT_PROFILE, INTERSECTION_PARAMS, PARAMS };
