@@ -124,7 +124,8 @@ Points march(
     std::string profile_B,
     std::string params_A,
     std::string params_B,
-    std::string params_transform,
+		std::string params_transform_A,
+    std::string params_transform_B,
     int steps,
     double tol=1e-9
 ){
@@ -135,11 +136,11 @@ Points march(
     Params p_A = init_params(profile_A, params_A);
     Params p_B = init_params(profile_B, params_B, eps);
 
-    // Never transform A
-    TransformParams t_A;
+    json j_A = json::parse(params_transform_A);
+    TransformParams t_A = TransformParams{j_A["theta"], j_A["phi"], {j_A["d"][0], j_A["d"][1], j_A["d"][2]}};
 
-    json t = json::parse(params_transform);
-    TransformParams t_B = TransformParams{t["theta"], t["phi"], {t["d"][0], t["d"][1], t["d"][2]}};
+    json j_B = json::parse(params_transform_B);
+    TransformParams t_B = TransformParams{j_B["theta"], j_B["phi"], {j_B["d"][0], j_B["d"][1], j_B["d"][2]}};
 
     auto surface_A = make_surface(p_A, t_A);
     auto surface_B = make_surface(p_B, t_B);
