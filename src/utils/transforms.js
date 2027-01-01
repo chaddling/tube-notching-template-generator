@@ -1,4 +1,4 @@
-import { cos, sin, matrix, multiply, add } from "mathjs";
+import { cos, sin, matrix, multiply, add, transpose } from "mathjs";
 
 function ellipseArcLength(a, b, startAngle, endAngle, segments = 10000) {
   if (segments % 2 !== 0) segments += 1; // Simpson's rule requires an even count
@@ -29,7 +29,7 @@ function project(theta, phi, d, v) {
     [sin(phiRad), 0, cos(phiRad)],
   ]);
 
-  const r = multiply(w, m)
+  const r = multiply(w, transpose(m))
   return r._data;
 }
 
