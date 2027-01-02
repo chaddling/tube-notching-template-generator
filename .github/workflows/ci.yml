@@ -1,4 +1,4 @@
-name: Continous Integration
+name: Continuous Integration
 
 on:
   push:
@@ -29,3 +29,29 @@ jobs:
         run: make test-frontend
         env:
           CI: true
+
+  test-cpp:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run cpp tests
+        run: make test-cpp
+        env:
+          CI: true
+
+  test-build-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Emscripten
+        uses: emscripten-core/setup-emsdk@v14
+        with:
+          version: latest
+
+      - name: Build WASM
+        run: make wasm
+

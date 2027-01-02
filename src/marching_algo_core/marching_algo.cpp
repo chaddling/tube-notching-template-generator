@@ -1,5 +1,4 @@
 #include <vector>
-#include <variant>
 #include <Eigen/Dense>
 #include <nlohmann/json.hpp>
 #include <iostream>
@@ -9,19 +8,9 @@
     #include <emscripten/bind.h>
 #endif
 
-#include "parametrizations.cpp"
-#include "include/surfaces.hpp"
-
-using Point = std::vector<double>;
-using Points = std::vector<Point>;
-
-using Params = std::variant<
-    CylinderParams,
-    OvalizedCylinderParams,
-    TaperedCylinderParams
->;
-
-using SurfacePtr = std::unique_ptr<ISurface>;
+#include "../include/parametrizations.hpp"
+#include "../include/surfaces.hpp"
+#include "../include/marching_algo.hpp"
 
 SurfacePtr make_surface_impl(CylinderParams& p, TransformParams& t){
     return std::make_unique<Surface<CylinderParams>>(f_cylinder, p, t);
@@ -176,7 +165,7 @@ Points march(
     }while(i < steps && !closed);
 
     #ifndef __EMSCRIPTEN__
-        std::ofstream outFile("/Users/chaddling/Desktop/scratch/curve.csv");
+        std::ofstream outFile("./curve.csv");
         if (!outFile.is_open()) {
             std::cerr << "Error: Could not open the file.\n";
         }

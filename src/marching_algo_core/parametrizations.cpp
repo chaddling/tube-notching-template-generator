@@ -1,9 +1,7 @@
 #include <autodiff/forward/real.hpp>
 #include <autodiff/forward/real/eigen.hpp>
 
-#include "include/params.hpp"
-
-constexpr double pi = 3.1415926535;
+#include "../include/parametrizations.hpp"
 
 autodiff::Array3real transform(autodiff::Array3real& x, TransformParams& p){
     double theta = p.theta * pi / 180.0;

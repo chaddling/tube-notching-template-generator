@@ -1,6 +1,6 @@
 #include <string>
 #include <iostream>
-#include "marching_algo.cpp"
+#include "../include/marching_algo.hpp"
 
 int main(){
     std::string profile_A = "cylindrical";
