@@ -1,10 +1,10 @@
-.PHONY: cli wasm frontend clean test-frontend
+.PHONY: cli wasm frontend clean test-frontend test-cpp
 
 cli:
-	cmake -S src/ -B build && cmake --build build
+	cmake -S . -B build && cmake --build build
 
 wasm:
-	emcmake cmake -S src/ -B build-wasm && cmake --build build-wasm && cp ./build-wasm/marching_algo.js ./public/marching_algo.js
+	emcmake cmake -S . -B build-wasm && cmake --build build-wasm && cp ./build-wasm/marching_algo.js ./public/marching_algo.js
 	echo "Build and copied marching_algo.js to frontend/public/"
 
 app:
@@ -16,3 +16,6 @@ clean:
 
 test-frontend:
 	npm run test ./tests/frontend
+
+test-cpp:
+	make cli && ctest --test-dir build --output-on-failure

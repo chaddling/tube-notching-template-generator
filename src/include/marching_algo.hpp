@@ -1,3 +1,8 @@
+#pragma once
+
+#include <string>
+#include <vector>
+
 using Point = std::vector<double>;
 using Points = std::vector<Point>;
 

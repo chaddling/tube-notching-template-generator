@@ -12,6 +12,8 @@ set(CMAKE_CXX_FLAGS_RELEASE "-O2")
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+include(CTest)
+
 include(FetchContent)
 
 FetchContent_Declare(
@@ -43,29 +45,11 @@ set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
 
 FetchContent_MakeAvailable(autodiff eigen json)
 
-add_library(marching_algo_core
-    marching_algo_core/parametrizations.cpp
-    marching_algo_core/marching_algo.cpp
-)
+add_subdirectory(src/marching_algo_core)
+add_subdirectory(src/marching_algo)
 
-target_link_libraries(marching_algo_core
-	PUBLIC autodiff::autodiff Eigen3::Eigen
-	PRIVATE nlohmann_json::nlohmann_json
-)
+set(BUILD_TESTING ON)
 
-add_executable(marching_algo marching_algo/cli.cpp)
-
-target_link_libraries(marching_algo PRIVATE marching_algo_core)
-
-if(EMSCRIPTEN)
-    target_compile_options(marching_algo PRIVATE "-sUSE_SDL=2")
-    target_link_options(marching_algo PRIVATE
-        "-sWASM=1"
-        "-sMODULARIZE=1"
-        "-sUSE_SDL=2"
-        "-sALLOW_MEMORY_GROWTH=1"
-        "-lembind"
-        "-sSINGLE_FILE=1"
-        "-sEXPORT_NAME=createMyApp"
-    )
+if(BUILD_TESTING AND NOT EMSCRIPTEN)
+    add_subdirectory(tests/cpp)
 endif()
