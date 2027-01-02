@@ -29,3 +29,5 @@ public:
     }
 
 };
+
+using SurfacePtr = std::unique_ptr<ISurface>;

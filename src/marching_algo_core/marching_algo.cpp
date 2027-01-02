@@ -13,14 +13,6 @@
 #include "../include/surfaces.hpp"
 #include "../include/marching_algo.hpp"
 
-using Params = std::variant<
-    CylinderParams,
-    OvalizedCylinderParams,
-    TaperedCylinderParams
->;
-
-using SurfacePtr = std::unique_ptr<ISurface>;
-
 SurfacePtr make_surface_impl(CylinderParams& p, TransformParams& t){
     return std::make_unique<Surface<CylinderParams>>(f_cylinder, p, t);
 }

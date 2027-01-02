@@ -26,6 +26,11 @@ struct TransformParams {
     double d[3] = {0.0, 0.0, 0.0};
 };
 
+using Params = std::variant<
+    CylinderParams,
+    OvalizedCylinderParams,
+    TaperedCylinderParams
+>;
 
 autodiff::real f_cylinder(autodiff::Array3real& x, CylinderParams& p, TransformParams& t);
 autodiff::real f_ovalized_cylinder(autodiff::Array3real& x, OvalizedCylinderParams& p,  TransformParams& t);
