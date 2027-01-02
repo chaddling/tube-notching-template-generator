@@ -37,7 +37,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run cpp tests
-        uses: make test-cpp
+        run: make test-cpp
+        env:
+          CI: true
 
   test-build-wasm:
     runs-on: ubuntu-latest
