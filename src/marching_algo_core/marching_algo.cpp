@@ -1,5 +1,4 @@
 #include <vector>
-#include <variant>
 #include <Eigen/Dense>
 #include <nlohmann/json.hpp>
 #include <iostream>
