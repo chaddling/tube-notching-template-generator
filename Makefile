@@ -1,4 +1,4 @@
-.PHONY: cli wasm frontend clean
+.PHONY: cli wasm frontend clean test-frontend
 
 cli:
 	cmake -S src/ -B build && cmake --build build
@@ -13,3 +13,6 @@ app:
 clean:
 	rm -rf build
 	rm -rf wasm-build
+
+test-frontend:
+	npm run test ./tests/frontend
