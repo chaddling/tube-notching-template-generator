@@ -1,5 +1,6 @@
 #pragma once
 
+#include <variant>
 #include <autodiff/forward/real.hpp>
 #include <autodiff/forward/real/eigen.hpp>
 
