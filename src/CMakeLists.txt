@@ -43,8 +43,19 @@ set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
 
 FetchContent_MakeAvailable(autodiff eigen json)
 
-add_executable(marching_algo cli.cpp)
-target_link_libraries(marching_algo PRIVATE autodiff::autodiff Eigen3::Eigen nlohmann_json::nlohmann_json)
+add_library(marching_algo_core
+    marching_algo_core/parametrizations.cpp
+    marching_algo_core/marching_algo.cpp
+)
+
+target_link_libraries(marching_algo_core
+	PUBLIC autodiff::autodiff Eigen3::Eigen
+	PRIVATE nlohmann_json::nlohmann_json
+)
+
+add_executable(marching_algo marching_algo/cli.cpp)
+
+target_link_libraries(marching_algo PRIVATE marching_algo_core)
 
 if(EMSCRIPTEN)
     target_compile_options(marching_algo PRIVATE "-sUSE_SDL=2")

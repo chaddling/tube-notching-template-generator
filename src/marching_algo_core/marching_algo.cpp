@@ -9,11 +9,9 @@
     #include <emscripten/bind.h>
 #endif
 
-#include "parametrizations.cpp"
-#include "include/surfaces.hpp"
-
-using Point = std::vector<double>;
-using Points = std::vector<Point>;
+#include "../include/parametrizations.hpp"
+#include "../include/surfaces.hpp"
+#include "../include/marching_algo.hpp"
 
 using Params = std::variant<
     CylinderParams,
@@ -176,7 +174,7 @@ Points march(
     }while(i < steps && !closed);
 
     #ifndef __EMSCRIPTEN__
-        std::ofstream outFile("/Users/chaddling/Desktop/scratch/curve.csv");
+        std::ofstream outFile("./curve.csv");
         if (!outFile.is_open()) {
             std::cerr << "Error: Could not open the file.\n";
         }

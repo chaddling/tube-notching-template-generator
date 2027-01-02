@@ -2,8 +2,7 @@
 #include <autodiff/forward/real.hpp>
 #include <autodiff/forward/real/eigen.hpp>
 
-#include "params.hpp"
-
+#include "parametrizations.hpp"
 
 class ISurface {
 public:
