@@ -6,8 +6,8 @@ export default function TubeProfilePanel({
   name,
   profile,
   setProfile,
-  inputs,
-  setInputs,
+  params,
+  setParams,
   notAllowed,
 }) {
   return (
@@ -18,14 +18,14 @@ export default function TubeProfilePanel({
         notAllowed={notAllowed}
         onChange={(e) => setProfile(e.target.value)}
       />
-      {surfaceFactory(profile, inputs)
+      {surfaceFactory(profile, params)
         .toLabels()
         .map((x) => (
           <TubeParamInput
             key={x}
             label={x}
-            inputs={inputs}
-            setInputs={setInputs}
+            params={params}
+            setParams={setParams}
           />
         ))}
     </div>

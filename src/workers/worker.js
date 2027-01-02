@@ -21,6 +21,7 @@ self.addEventListener("message", async ({ data }) => {
       data.parameters[2],
       data.parameters[3],
       data.parameters[4],
+      data.parameters[5],
       20000,
       1e-9,
     );

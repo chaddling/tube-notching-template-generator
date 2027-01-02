@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import TubeProfilePanel from "./components/Panel";
 import { IntersectionParamInput } from "./components/Input";
 import "./App.css";
-import { DEFAULT_PROFILE, PARAMS } from "./constants";
+import { DEFAULT_PROFILE, INTERSECTION_PARAMS, PARAMS } from "./constants";
 import { generateTexts, generateTemplate } from "./utils/pdf_generator";
 import { surfaceFactory } from "./utils/factory";
 import { project, unroll } from "./utils/transforms";
@@ -31,12 +31,10 @@ function App() {
   const [cutTubeProfile, setCutTubeProfile] = useState(DEFAULT_PROFILE);
 
   const defaults = parseDefaults(PARAMS);
-  const [mainTubeInputs, setMainTubeInputs] = useState(defaults);
-  const [cutTubeInputs, setCutTubeInputs] = useState(defaults);
-
-  const [intersectionAngle, setIntersectionAngle] = useState(90);
-  const [rotationAngle, setRotationAngle] = useState(0);
-  const [offset, setOffset] = useState(0);
+  const [mainTubeParams, setMainTubeParams] = useState(defaults);
+  const [cutTubeParams, setCutTubeParams] = useState(defaults);
+  const [intersectionParams, setIntersectionParams] =
+    useState(INTERSECTION_PARAMS);
 
   const [intersectionCurve, setIntersectionCurve] = useState([]);
   const [unrolledCurve, setUnrolledCurve] = useState([]);
@@ -119,8 +117,8 @@ function App() {
 
   async function handleClick() {
     if (worker) {
-      const mainTube = surfaceFactory(mainTubeProfile, mainTubeInputs);
-      const cutTube = surfaceFactory(cutTubeProfile, cutTubeInputs);
+      const mainTube = surfaceFactory(mainTubeProfile, mainTubeParams);
+      const cutTube = surfaceFactory(cutTubeProfile, cutTubeParams);
 
       let intersection;
       try {
@@ -129,7 +127,8 @@ function App() {
           cutTube.profile,
           JSON.stringify(mainTube.toDict()),
           JSON.stringify(cutTube.toDict()),
-          String.raw`{"theta": ${intersectionAngle}, "phi": ${rotationAngle}, "d": [0.0, 0.0, ${offset}]}`,
+          String.raw`{"theta": 0.0, "phi": 0.0, "d": [0.0, 0.0, 0.0]}`,
+          String.raw`{"theta": ${intersectionParams.intersectionAngle}, "phi": ${intersectionParams.rotationAngle}, "d": [0.0, 0.0, ${intersectionParams.clOffset}]}`,
         ]);
       } catch (error) {
         console.error("Failed to calculate intersection:", error);
@@ -137,9 +136,9 @@ function App() {
       }
 
       const projectedCurve = project(
-        intersectionAngle,
-        rotationAngle,
-        offset,
+        intersectionParams.intersectionAngle,
+        intersectionParams.rotationAngle,
+        intersectionParams.clOffset,
         intersection,
       );
       const unrolled = unroll(projectedCurve, cutTube);
@@ -148,15 +147,15 @@ function App() {
   }
 
   function handlePDF() {
-    const mainTube = surfaceFactory(mainTubeProfile, mainTubeInputs);
-    const cutTube = surfaceFactory(cutTubeProfile, cutTubeInputs);
+    const mainTube = surfaceFactory(mainTubeProfile, mainTubeParams);
+    const cutTube = surfaceFactory(cutTubeProfile, cutTubeParams);
 
     const texts = generateTexts(
       mainTube,
       cutTube,
-      intersectionAngle,
-      rotationAngle,
-      offset,
+      intersectionParams.intersectionAngle,
+      intersectionParams.rotationAngle,
+      intersectionParams.clOffset,
     );
 
     generateTemplate(unrolledCurve, cutTube, texts);
@@ -173,8 +172,8 @@ function App() {
               name="Main tube"
               profile={mainTubeProfile}
               setProfile={setMainTubeProfile}
-              inputs={mainTubeInputs}
-              setInputs={setMainTubeInputs}
+              params={mainTubeParams}
+              setParams={setMainTubeParams}
               notAllowed={["ovalized"]}
             />
           </div>
@@ -183,19 +182,38 @@ function App() {
               name="Cut tube"
               profile={cutTubeProfile}
               setProfile={setCutTubeProfile}
-              inputs={cutTubeInputs}
-              setInputs={setCutTubeInputs}
+              params={cutTubeParams}
+              setParams={setCutTubeParams}
               notAllowed={["tapered"]}
             />
           </div>
           <div className="intersection-panel">
             <IntersectionParamInput
-              intersectionAngle={intersectionAngle}
-              setIntersectionAngle={setIntersectionAngle}
-              rotationAngle={rotationAngle}
-              setRotationAngle={setRotationAngle}
-              offset={offset}
-              setOffset={setOffset}
+              name={"Intersection angle \u03B8:"}
+              label="intersectionAngle"
+              params={intersectionParams}
+              setParams={setIntersectionParams}
+              step="0.1"
+              min="0"
+              max="180"
+            />
+            <IntersectionParamInput
+              name={"Rotation angle \u03C6:"}
+              label="rotationAngle"
+              params={intersectionParams}
+              setParams={setIntersectionParams}
+              step="0.1"
+              min="-90"
+              max="90"
+            />
+            <IntersectionParamInput
+              name={"CL Offset:"}
+              label="clOffset"
+              params={intersectionParams}
+              setParams={setIntersectionParams}
+              step="0.1"
+              min="-20"
+              max="20"
             />
           </div>
           <button className="calculate-button" onClick={handleClick}>
@@ -214,18 +232,16 @@ function App() {
         <main>
           <div className="miter-3d-visualization">
             <SpaceCurve
-              mainTube={surfaceFactory(mainTubeProfile, mainTubeInputs)}
-              cutTube={surfaceFactory(cutTubeProfile, cutTubeInputs)}
-              intersectionAngle={intersectionAngle}
-              rotationAngle={rotationAngle}
-              offset={offset}
+              mainTube={surfaceFactory(mainTubeProfile, mainTubeParams)}
+              cutTube={surfaceFactory(cutTubeProfile, cutTubeParams)}
+              intersectionParams={intersectionParams}
               intersectionCurve={intersectionCurve}
             />
           </div>
           <div className="miter-2d-visualization">
             <UnrolledCurve
               curve={unrolledCurve}
-              xlim={surfaceFactory(cutTubeProfile, cutTubeInputs).perimeter}
+              xlim={surfaceFactory(cutTubeProfile, cutTubeParams).perimeter}
             />
           </div>
         </main>
